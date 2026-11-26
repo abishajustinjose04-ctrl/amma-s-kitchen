@@ -1,0 +1,230 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #F7F3EA;
+    --bg-surface: #FFFDF8;
+    --bg-muted: #EFE9DC;
+    --border-hairline: #E3DDD0;
+    --text-primary: #252A26;
+    --text-secondary: #5A625B;
+    --accent-forest: #254735;
+    --accent-forest-deep: #183426;
+    --accent-terracotta: #C47752;
+    --accent-saffron: #D9AC56;
+  }
+
+  .dark {
+    --bg-canvas: #121915;
+    --bg-surface: #1A231E;
+    --bg-muted: #222D27;
+    --border-hairline: #2C3A32;
+    --text-primary: #F4EFE4;
+    --text-secondary: #B0B8AF;
+    --accent-forest: #3E7356;
+    --accent-forest-deep: #2B543E;
+    --accent-terracotta: #D48763;
+    --accent-saffron: #E0B665;
+  }
+
+  html,
+  body {
+    font-family: 'DM Sans', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Fraunces', 'Noto Sans Tamil', Georgia, serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Smooth custom scrollbar hiding for horizontal recipe carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes slowHeroZoom {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes steamRiseSlow {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.92);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate3d(-10px, -68px, 0) scale(1.16);
+    opacity: 0;
+  }
+}
+
+@keyframes steamRiseDrift {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.9);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.38;
+  }
+  75% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translate3d(14px, -78px, 0) scale(1.22);
+    opacity: 0;
+  }
+}
+
+.animate-hero-zoom {
+  animation: slowHeroZoom 28s ease-in-out infinite;
+}
+
+.steam-wisp-a {
+  animation: steamRiseSlow 4.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.steam-wisp-b {
+  animation: steamRiseDrift 5.6s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes spiceFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(6px, -14px, 0) scale(1.15);
+    opacity: 0.55;
+  }
+}
+
+.animate-spice-float {
+  animation: spiceFloat 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes soundwaveBar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-soundwave-bar {
+  animation: soundwaveBar 0.72s ease-in-out infinite;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+@keyframes popScale {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pop-feedback {
+  animation: popScale 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes servingTick {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.65;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-serving-tick {
+  animation: servingTick 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes steamDot {
+  0%, 100% {
+    transform: translate3d(0, 2px, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0.9;
+  }
+}
+
+.animate-steam-dot {
+  animation: steamDot 1.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-zoom,
+  .steam-wisp-a,
+  .steam-wisp-b,
+  .animate-spice-float,
+  .animate-soundwave-bar,
+  .animate-pop-feedback,
+  .animate-serving-tick,
+  .animate-steam-dot {
+    animation: none;
+  }
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

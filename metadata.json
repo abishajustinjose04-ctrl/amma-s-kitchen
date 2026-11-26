@@ -1,0 +1,6 @@
+{
+  "name": "Amma's Kitchen",
+  "description": "Every recipe has a story. Every story deserves to be saved. An AI-powered family cookbook and cooking community.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
