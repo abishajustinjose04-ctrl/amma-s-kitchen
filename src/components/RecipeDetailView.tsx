@@ -22,7 +22,8 @@ import {
   Trash2,
   Utensils,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import { useLanguage } from '../i18n/translations';
 import { api, ApiError } from '../services/api';
 import type { Cookbook, Recipe, RecipeComment, User } from '../types';
@@ -93,6 +94,12 @@ export function RecipeDetailView({
   const [selectedCookbookId, setSelectedCookbookId] = useState('');
   const [reportTarget, setReportTarget] = useState<{ type: 'recipe' | 'comment'; id: number } | null>(null);
   const [reportReason, setReportReason] = useState('');
+
+  const storyReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const cookbookBarReveal = useRevealOnScroll<HTMLDivElement>(0.06);
+  const ingredientsReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const stepsReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const commentsReveal = useRevealOnScroll<HTMLElement>(0.06);
 
   useEffect(() => {
     let active = true;
@@ -353,7 +360,7 @@ export function RecipeDetailView({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 pb-24 space-y-10">
       {/* Top Breadcrumb & Owner Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="animate-enter flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBack}
@@ -398,7 +405,10 @@ export function RecipeDetailView({
       {/* Editorial Header + Hero Photo */}
       <header className="space-y-6">
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5A625B] dark:text-[#B0B8AF]">
+          <div
+            className="animate-enter flex flex-wrap items-center gap-2 text-xs text-[#5A625B] dark:text-[#B0B8AF]"
+            style={{ '--enter-delay': '40ms' } as CSSProperties}
+          >
             <span>{recipe.cuisine}</span>
             <span aria-hidden="true">·</span>
             <span>{recipe.mealType}</span>
@@ -420,19 +430,33 @@ export function RecipeDetailView({
             )}
           </div>
 
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[#183426] dark:text-[#F4EFE4] [text-wrap:balance]">
+          <h1
+            className="animate-enter font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[#183426] dark:text-[#F4EFE4] [text-wrap:balance]"
+            style={{ '--enter-delay': '100ms' } as CSSProperties}
+          >
             {recipe.title}
           </h1>
 
           {recipe.tamilTitle && (
-            <p className="text-base sm:text-lg text-[#5A625B] dark:text-[#B0B8AF]">{recipe.tamilTitle}</p>
+            <p
+              className="animate-enter text-base sm:text-lg text-[#5A625B] dark:text-[#B0B8AF]"
+              style={{ '--enter-delay': '140ms' } as CSSProperties}
+            >
+              {recipe.tamilTitle}
+            </p>
           )}
 
-          <p className="text-base sm:text-lg text-[#252A26] dark:text-[#F4EFE4]/90 leading-relaxed max-w-3xl">
+          <p
+            className="animate-enter text-base sm:text-lg text-[#252A26] dark:text-[#F4EFE4]/90 leading-relaxed max-w-3xl"
+            style={{ '--enter-delay': '180ms' } as CSSProperties}
+          >
             {recipe.description}
           </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div
+            className="animate-enter flex flex-wrap items-center justify-between gap-4 pt-2"
+            style={{ '--enter-delay': '220ms' } as CSSProperties}
+          >
             <button
               type="button"
               onClick={() => onOpenAuthorProfile(recipe.authorId)}
@@ -530,7 +554,10 @@ export function RecipeDetailView({
           </div>
         </div>
 
-        <div className="aspect-[16/9] max-h-[480px] w-full rounded-2xl overflow-hidden border border-[#E3DDD0] dark:border-[#2C3A32]">
+        <div
+          className="animate-enter-media aspect-[16/9] max-h-[480px] w-full rounded-2xl overflow-hidden border border-[#E3DDD0] dark:border-[#2C3A32]"
+          style={{ '--enter-delay': '160ms' } as CSSProperties}
+        >
           <SafeImage
             src={recipe.imageUrl}
             alt={recipe.title}
@@ -540,7 +567,10 @@ export function RecipeDetailView({
         </div>
 
         {/* Key Time & Rating Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-4">
+        <div
+          className="animate-enter grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-4"
+          style={{ '--enter-delay': '240ms' } as CSSProperties}
+        >
           <div>
             <p className="text-xs text-[#5A625B] dark:text-[#B0B8AF]">Prep Time</p>
             <p className="font-mono-tabular text-lg font-semibold mt-0.5">{recipe.prepTime} mins</p>
@@ -569,7 +599,10 @@ export function RecipeDetailView({
         recipe.occasion ||
         recipe.specialNote ||
         recipe.sourceHandwritingImage) && (
-        <section className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 sm:p-8 space-y-4">
+        <section
+          ref={storyReveal.ref}
+          className={`reveal-section ${storyReveal.visible ? 'is-visible' : ''} rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 sm:p-8 space-y-4`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
               The Family Story Behind This Dish
@@ -623,7 +656,10 @@ export function RecipeDetailView({
 
       {/* Save to Cookbook Bar */}
       {currentUser && userCookbooks.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] px-5 py-3.5">
+        <div
+          ref={cookbookBarReveal.ref}
+          className={`reveal-section ${cookbookBarReveal.visible ? 'is-visible' : ''} flex flex-wrap items-center gap-3 rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] px-5 py-3.5`}
+        >
           <BookMarked className="w-4 h-4 text-[#254735] dark:text-[#D9AC56]" aria-hidden="true" />
           <label htmlFor="assign-cookbook" className="text-sm font-medium">
             Organise in My Cookbook:
@@ -647,7 +683,10 @@ export function RecipeDetailView({
       {/* Main Content Split: Ingredients (Smart Serving Calculator) + Steps */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Ingredients & Serving Calculator */}
-        <section className="lg:col-span-5 rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 space-y-5">
+        <section
+          ref={ingredientsReveal.ref}
+          className={`reveal-section ${ingredientsReveal.visible ? 'is-visible' : ''} lg:col-span-5 rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 space-y-5`}
+        >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-2xl font-semibold text-[#183426] dark:text-[#F4EFE4]">Ingredients</h2>
             <button
@@ -800,7 +839,10 @@ export function RecipeDetailView({
         </section>
 
         {/* Preparation Steps */}
-        <section className="lg:col-span-7 space-y-5">
+        <section
+          ref={stepsReveal.ref}
+          className={`reveal-section ${stepsReveal.visible ? 'is-visible' : ''} lg:col-span-7 space-y-5`}
+        >
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
               Preparation Steps
@@ -815,10 +857,11 @@ export function RecipeDetailView({
           </div>
 
           <ol className="space-y-4">
-            {recipe.steps.map((step) => (
+            {recipe.steps.map((step, idx) => (
               <li
                 key={step.stepNumber}
-                className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-5 space-y-2"
+                style={{ '--enter-delay': `${Math.min(idx, 8) * 55}ms` } as CSSProperties}
+                className="reveal-child rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-5 space-y-2"
               >
                 <div className="flex items-center justify-between text-xs text-[#5A625B] dark:text-[#B0B8AF]">
                   <span className="font-mono-tabular font-semibold text-[#C47752]">
@@ -846,7 +889,10 @@ export function RecipeDetailView({
 
       {/* Community Rating & Comments Discussion */}
       {recipe.isPublic && (
-        <section className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 sm:p-8 space-y-6">
+        <section
+          ref={commentsReveal.ref}
+          className={`reveal-section ${commentsReveal.visible ? 'is-visible' : ''} rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 sm:p-8 space-y-6`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E3DDD0] dark:border-[#2C3A32]">
             <div>
               <h2 className="font-display text-2xl font-semibold text-[#183426] dark:text-[#F4EFE4]">

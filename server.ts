@@ -3,7 +3,6 @@ import crypto from 'node:crypto';
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer as createViteServer } from 'vite';
 import {
   attachUser,
   clearSessionCookie,
@@ -32,7 +31,7 @@ import { getCommentsForRecipe, getRecipeByIdForViewer, hydrateRecipes } from './
 initDatabase();
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '12mb' }));
@@ -1519,19 +1518,152 @@ app.post('/api/ai/digitize-handwriting', rateLimit('ai', 15, 60_000), async (req
 });
 
 // ========================
+// DEMO MEDIA DOWNLOADS (READ-ONLY ARTIFACT STREAMING)
+// ========================
+const DEMO_ARTIFACTS_DIR = path.resolve(
+  process.cwd(),
+  '.aistudio',
+  'artifacts',
+  'brain',
+  '7d20ad3c-07ef-47e9-ac90-1364788b51b9'
+);
+
+const DEMO_DOWNLOAD_FILES = new Map<string, { contentType: string; label: string; description: string }>([
+  [
+    'ammas_kitchen_demo_1080p.mp4',
+    {
+      contentType: 'video/mp4',
+      label: '16:9 Landscape Demo Video (1080p)',
+      description: '1920×1080 · H.264 + AAC · Parts 1–6 full widescreen walkthrough',
+    },
+  ],
+  [
+    'ammas_kitchen_reels_1080x1920.mp4',
+    {
+      contentType: 'video/mp4',
+      label: '9:16 Vertical Reels / Shorts Video (1080×1920)',
+      description: '1080×1920 · H.264 + AAC · Mobile layout for Instagram Reels & YouTube Shorts',
+    },
+  ],
+  [
+    'voiceover_script.md',
+    {
+      contentType: 'text/markdown; charset=utf-8',
+      label: 'Timed English Voice-Over Script',
+      description: 'Time-coded narration script + one-line ffmpeg voice mixing command',
+    },
+  ],
+  [
+    'ammas_kitchen_captions.srt',
+    {
+      contentType: 'application/x-subrip; charset=utf-8',
+      label: 'Synchronized Subtitles (.srt)',
+      description: 'SubRip caption track aligned to the demonstration video',
+    },
+  ],
+]);
+
+app.get('/demo-downloads/:filename', (req, res) => {
+  const filename = String(req.params.filename || '');
+  const meta = DEMO_DOWNLOAD_FILES.get(filename);
+  if (!meta) {
+    res.status(404).json({ error: 'Requested file not found.' });
+    return;
+  }
+
+  const filePath = path.resolve(DEMO_ARTIFACTS_DIR, filename);
+  if (!filePath.startsWith(DEMO_ARTIFACTS_DIR + path.sep) || !fs.existsSync(filePath)) {
+    res.status(404).json({ error: 'File has not been generated yet.' });
+    return;
+  }
+
+  res.setHeader('Content-Type', meta.contentType);
+  if (req.query.download === '1') {
+    res.download(filePath, filename);
+    return;
+  }
+  res.sendFile(filePath);
+});
+
+app.get('/demo-downloads', (_req, res) => {
+  const entries = Array.from(DEMO_DOWNLOAD_FILES.entries()).map(([filename, meta]) => {
+    const filePath = path.resolve(DEMO_ARTIFACTS_DIR, filename);
+    const exists = fs.existsSync(filePath);
+    const sizeBytes = exists ? fs.statSync(filePath).size : 0;
+    const sizeLabel =
+      sizeBytes >= 1024 * 1024
+        ? `${(sizeBytes / (1024 * 1024)).toFixed(2)} MB`
+        : `${(sizeBytes / 1024).toFixed(1)} KB`;
+    return { filename, ...meta, exists, sizeLabel };
+  });
+
+  const cardsHtml = entries
+    .map((item) => {
+      const isVideo = item.filename.endsWith('.mp4');
+      const playerHtml =
+        isVideo && item.exists
+          ? `<video controls preload="metadata" playsinline style="width:100%;max-height:${
+              item.filename.includes('1080x1920') ? '440px' : '320px'
+            };border-radius:12px;background:#0e1812;margin-top:12px;"><source src="/demo-downloads/${item.filename}" type="video/mp4" /></video>`
+          : '';
+      return `
+        <section style="background:#fffdf8;border:1px solid #e3ddd0;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 6px 20px rgba(24,52,38,0.06);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h2 style="margin:0;font-size:18px;color:#183426;">${item.label}</h2>
+              <p style="margin:4px 0 0;font-size:13px;color:#5a625b;">${item.filename} · ${item.exists ? item.sizeLabel : 'Missing'} · ${item.description}</p>
+            </div>
+            ${
+              item.exists
+                ? `<a href="/demo-downloads/${item.filename}?download=1" download="${item.filename}" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#254735;color:#fffdf8;text-decoration:none;font-weight:600;font-size:14px;">Download File</a>`
+                : `<span style="color:#b44332;font-weight:600;font-size:13px;">Unavailable</span>`
+            }
+          </div>
+          ${playerHtml}
+        </section>`;
+    })
+    .join('');
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Amma's Kitchen — Demo Videos & Script Downloads</title>
+</head>
+<body style="margin:0;background:#f7f3ea;color:#183426;font-family:system-ui,-apple-system,sans-serif;padding:32px 16px;">
+  <main style="max-width:860px;margin:0 auto;">
+    <div style="margin-bottom:24px;">
+      <a href="/" style="color:#254735;font-size:14px;font-weight:600;text-decoration:none;">&larr; Back to Amma's Kitchen</a>
+      <h1 style="margin:10px 0 6px;font-size:28px;">Amma's Kitchen — Demonstration Video Downloads</h1>
+      <p style="margin:0;color:#5a625b;font-size:15px;">Preview both rendered MP4 demonstration videos below or save all four files directly to your computer.</p>
+    </div>
+    ${cardsHtml}
+  </main>
+</body>
+</html>`);
+});
+
+// ========================
 // VITE DEV OR STATIC SERVING
 // ========================
 async function startServer() {
   const distDir = path.resolve(process.cwd(), 'dist');
+  const assetsImagesDir = path.resolve(process.cwd(), 'src', 'assets', 'images');
   const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(distDir);
 
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
+    if (fs.existsSync(assetsImagesDir)) {
+      app.use('/src/assets/images', express.static(assetsImagesDir, { fallthrough: false, maxAge: '7d' }));
+    }
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));

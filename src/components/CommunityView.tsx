@@ -1,5 +1,6 @@
 import { ArrowLeft, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import type { Cookbook, Recipe } from '../types';
 import { RecipeCard } from './RecipeCard';
 import { SafeImage } from './SafeImage';
@@ -23,6 +24,7 @@ export function CommunityView({
 }: CommunityViewProps) {
   const [sortBy, setSortBy] = useState<'trending' | 'newest'>('trending');
   const [selectedCookbookId, setSelectedCookbookId] = useState<number | null>(null);
+  const cookbooksReveal = useRevealOnScroll<HTMLElement>(0.06);
 
   const selectedCookbook = useMemo(
     () => cookbooks.find((cb) => cb.id === selectedCookbookId) || null,
@@ -45,7 +47,7 @@ export function CommunityView({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="animate-enter">
           <p className="text-xs font-medium text-[#C47752] dark:text-[#D48763]">Shared Tables</p>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
             Community Kitchen
@@ -55,7 +57,7 @@ export function CommunityView({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="animate-enter flex items-center gap-3" style={{ '--enter-delay': '100ms' } as CSSProperties}>
           <div className="inline-flex rounded-lg p-1 bg-[#EFE9DC] dark:bg-[#222D27]">
             <button
               type="button"
@@ -94,7 +96,10 @@ export function CommunityView({
 
       {/* Public Cookbooks Strip */}
       {cookbooks.length > 0 && (
-        <section className="space-y-4">
+        <section
+          ref={cookbooksReveal.ref}
+          className={`reveal-section ${cookbooksReveal.visible ? 'is-visible' : ''} space-y-4`}
+        >
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-display text-xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
               Community Cookbooks
@@ -111,14 +116,15 @@ export function CommunityView({
             )}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {cookbooks.slice(0, 3).map((cb) => {
+            {cookbooks.slice(0, 3).map((cb, idx) => {
               const isSelected = selectedCookbookId === cb.id;
               return (
                 <button
                   key={cb.id}
                   type="button"
                   onClick={() => setSelectedCookbookId(isSelected ? null : cb.id)}
-                  className={`text-left rounded-xl border p-4 flex items-center gap-4 transition-all cursor-pointer ${
+                  style={{ '--enter-delay': `${idx * 70}ms` } as CSSProperties}
+                  className={`reveal-child text-left rounded-xl border p-4 flex items-center gap-4 transition-all cursor-pointer ${
                     isSelected
                       ? 'border-[#254735] dark:border-[#D9AC56] bg-[#FFFDF8] dark:bg-[#1A231E] ring-1 ring-[#254735]/30 dark:ring-[#D9AC56]/30'
                       : 'border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] hover:border-[#254735] dark:hover:border-[#D9AC56]'
@@ -145,7 +151,7 @@ export function CommunityView({
 
       {/* Selected Cookbook Header Banner */}
       {selectedCookbook && (
-        <div className="rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="animate-enter rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-medium text-[#183426] dark:text-[#F4EFE4]">
             Showing recipes in <span className="font-display font-semibold">{selectedCookbook.title}</span> ({sortedRecipes.length})
           </p>
@@ -161,7 +167,7 @@ export function CommunityView({
 
       {/* Public Recipes Grid */}
       {sortedRecipes.length === 0 ? (
-        <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
+        <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
           <p className="font-display text-xl font-semibold">No dishes found in this cookbook yet</p>
           <p className="text-sm text-[#5A625B] dark:text-[#B0B8AF]">
             Browse all shared recipes or share your own family favourite.
@@ -169,13 +175,15 @@ export function CommunityView({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {sortedRecipes.map((r) => (
+          {sortedRecipes.map((r, idx) => (
             <RecipeCard
               key={r.id}
               recipe={r}
               onSelect={onSelectRecipe}
               onToggleFavourite={onToggleFavourite}
               onToggleSave={onToggleSave}
+              className="animate-enter"
+              style={{ '--enter-delay': `${Math.min(idx, 9) * 45}ms` } as CSSProperties}
             />
           ))}
         </div>

@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, Camera, Clock, Plus, Search, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import { useLanguage } from '../i18n/translations';
 import {
   FOOD_CATEGORIES,
@@ -73,6 +74,13 @@ export function HomepageView({
   const [steamActive, setSteamActive] = useState(false);
   const [steamDriftX, setSteamDriftX] = useState(0);
 
+  const searchReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const categoriesReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const bannerReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const storyReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const ctaReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const footerReveal = useRevealOnScroll<HTMLElement>(0.04);
+
   const recipeOfDay = useMemo(() => {
     if (recipes.length === 0) return null;
     const featured = recipes.filter((r) => r.isFeatured);
@@ -129,17 +137,22 @@ export function HomepageView({
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-6 space-y-6"
-            >
-              <p className="text-xs font-medium text-[#C47752] dark:text-[#D48763]">
+            <div className="lg:col-span-6 space-y-6">
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0, ease: [0.22, 1, 0.36, 1] }}
+                className="text-xs font-medium text-[#C47752] dark:text-[#D48763]"
+              >
                 {t('heroKicker')}
-              </p>
+              </motion.p>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#183426] dark:text-[#F4EFE4] leading-[1.08] [text-wrap:balance]">
+              <motion.h1
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#183426] dark:text-[#F4EFE4] leading-[1.08] [text-wrap:balance]"
+              >
                 {t('heroHeadline')}
                 <svg
                   viewBox="0 0 220 12"
@@ -154,13 +167,23 @@ export function HomepageView({
                     strokeLinecap="round"
                   />
                 </svg>
-              </h1>
+              </motion.h1>
 
-              <p className="text-base sm:text-lg text-[#5A625B] dark:text-[#B0B8AF] max-w-xl leading-relaxed">
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="text-base sm:text-lg text-[#5A625B] dark:text-[#B0B8AF] max-w-xl leading-relaxed"
+              >
                 {t('heroSub')}
-              </p>
+              </motion.p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.27, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-wrap items-center gap-3 pt-1"
+              >
                 <button
                   type="button"
                   onClick={() => onExploreRecipes('')}
@@ -187,14 +210,14 @@ export function HomepageView({
                   <Camera className="w-4 h-4" aria-hidden="true" />
                   <span>{t('heroDigitize')}</span>
                 </button>
-              </div>
-            </motion.div>
+              </motion.div>
+            </div>
 
             {/* Right: Steaming Hot Dish Photography + Floating Recipe of the Day */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 14, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.72, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6 relative"
               onMouseEnter={() => setSteamActive(true)}
               onMouseLeave={() => {
@@ -224,9 +247,9 @@ export function HomepageView({
                 <motion.button
                   type="button"
                   onClick={() => onSelectRecipe(recipeOfDay)}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.4 }}
+                  transition={{ delay: 0.34, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                   className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:left-5 sm:max-w-[330px] w-full text-left rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8]/95 dark:bg-[#1A231E]/95 backdrop-blur-sm p-3.5 shadow-lg flex items-center gap-3.5 hover:border-[#254735] transition-colors cursor-pointer"
                 >
                   <SafeImage
@@ -255,7 +278,11 @@ export function HomepageView({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20">
         {/* 2. Prominent Recipe & Ingredient Search */}
-        <section aria-label="Quick recipe search" className="max-w-3xl mx-auto">
+        <section
+          ref={searchReveal.ref}
+          aria-label="Quick recipe search"
+          className={`reveal-section ${searchReveal.visible ? 'is-visible' : ''} max-w-3xl mx-auto`}
+        >
           <form
             onSubmit={handleHeroSearchSubmit}
             className="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] shadow-xs"
@@ -295,7 +322,10 @@ export function HomepageView({
         </section>
 
         {/* 3. Explore All 13 Kitchen Categories */}
-        <section className="space-y-5">
+        <section
+          ref={categoriesReveal.ref}
+          className={`reveal-section ${categoriesReveal.visible ? 'is-visible' : ''} space-y-5`}
+        >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
@@ -308,12 +338,13 @@ export function HomepageView({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-            {FOOD_CATEGORIES.map((category) => (
+            {FOOD_CATEGORIES.map((category, idx) => (
               <button
                 key={category}
                 type="button"
                 onClick={() => onExploreRecipes('', category)}
-                className="group text-left rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-2.5 flex items-center gap-3 hover:border-[#254735] dark:hover:border-[#D9AC56] transition-colors cursor-pointer"
+                style={{ '--enter-delay': `${Math.min(idx, 12) * 35}ms` } as React.CSSProperties}
+                className="reveal-child group text-left rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-2.5 flex items-center gap-3 hover:border-[#254735] dark:hover:border-[#D9AC56] transition-colors cursor-pointer"
               >
                 <SafeImage
                   src={CATEGORY_THUMBS[category]}
@@ -334,8 +365,11 @@ export function HomepageView({
         </section>
 
         {/* 4. Bring Amma's Recipe to Life Banner */}
-        <section className="rounded-2xl border border-[#C47752]/40 bg-gradient-to-br from-[#FFFDF8] via-[#F7F3EA] to-[#EFE5D2] dark:from-[#1A231E] dark:via-[#18211C] dark:to-[#121915] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-3">
+        <section
+          ref={bannerReveal.ref}
+          className={`reveal-section ${bannerReveal.visible ? 'is-visible' : ''} rounded-2xl border border-[#C47752]/40 bg-gradient-to-br from-[#FFFDF8] via-[#F7F3EA] to-[#EFE5D2] dark:from-[#1A231E] dark:via-[#18211C] dark:to-[#121915] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center`}
+        >
+          <div className="lg:col-span-7 space-y-3 reveal-child" style={{ '--enter-delay': '40ms' } as React.CSSProperties}>
             <p className="text-xs font-semibold text-[#C47752] dark:text-[#D9AC56]">
               {t('handwrittenBannerKicker')}
             </p>
@@ -356,7 +390,10 @@ export function HomepageView({
               </button>
             </div>
           </div>
-          <div className="lg:col-span-5 rounded-xl overflow-hidden border border-[#E3DDD0] dark:border-[#2C3A32] aspect-[16/10]">
+          <div
+            className="lg:col-span-5 rounded-xl overflow-hidden border border-[#E3DDD0] dark:border-[#2C3A32] aspect-[16/10] reveal-child"
+            style={{ '--enter-delay': '140ms' } as React.CSSProperties}
+          >
             <SafeImage
               src="/src/assets/images/story_family_kitchen_1795270947475.jpg"
               alt="Handwritten family recipe notebook alongside traditional spices"
@@ -372,14 +409,15 @@ export function HomepageView({
           actionLabel={t('featuredSeeAll')}
           onAction={onOpenFeaturedHub}
         >
-          {featuredRecipes.map((r) => (
+          {featuredRecipes.map((r, idx) => (
             <RecipeCard
               key={r.id}
               recipe={r}
               onSelect={onSelectRecipe}
               onToggleFavourite={onToggleFavourite}
               onToggleSave={onToggleSave}
-              className="snap-start shrink-0 w-[275px] sm:w-[320px]"
+              style={{ '--enter-delay': `${Math.min(idx, 6) * 65}ms` } as React.CSSProperties}
+              className="reveal-child snap-start shrink-0 w-[275px] sm:w-[320px]"
             />
           ))}
         </HorizontalCarousel>
@@ -408,14 +446,15 @@ export function HomepageView({
           actionLabel={t('heroExplore')}
           onAction={() => onExploreRecipes('')}
         >
-          {trendingRecipes.map((r) => (
+          {trendingRecipes.map((r, idx) => (
             <RecipeCard
               key={r.id}
               recipe={r}
               onSelect={onSelectRecipe}
               onToggleFavourite={onToggleFavourite}
               onToggleSave={onToggleSave}
-              className="snap-start shrink-0 w-[275px] sm:w-[320px]"
+              style={{ '--enter-delay': `${Math.min(idx, 6) * 65}ms` } as React.CSSProperties}
+              className="reveal-child snap-start shrink-0 w-[275px] sm:w-[320px]"
             />
           ))}
         </HorizontalCarousel>
@@ -427,14 +466,15 @@ export function HomepageView({
           actionLabel={t('heroExplore')}
           onAction={() => onExploreRecipes('')}
         >
-          {recentRecipes.map((r) => (
+          {recentRecipes.map((r, idx) => (
             <RecipeCard
               key={r.id}
               recipe={r}
               onSelect={onSelectRecipe}
               onToggleFavourite={onToggleFavourite}
               onToggleSave={onToggleSave}
-              className="snap-start shrink-0 w-[275px] sm:w-[320px]"
+              style={{ '--enter-delay': `${Math.min(idx, 6) * 65}ms` } as React.CSSProperties}
+              className="reveal-child snap-start shrink-0 w-[275px] sm:w-[320px]"
             />
           ))}
         </HorizontalCarousel>
@@ -446,29 +486,36 @@ export function HomepageView({
           actionLabel={translateCategory('Traditional')}
           onAction={() => onExploreRecipes('', 'Traditional')}
         >
-          {(traditionalRecipes.length > 0 ? traditionalRecipes : recentRecipes).map((r) => (
+          {(traditionalRecipes.length > 0 ? traditionalRecipes : recentRecipes).map((r, idx) => (
             <RecipeCard
               key={r.id}
               recipe={r}
               onSelect={onSelectRecipe}
               onToggleFavourite={onToggleFavourite}
               onToggleSave={onToggleSave}
-              className="snap-start shrink-0 w-[275px] sm:w-[320px]"
+              style={{ '--enter-delay': `${Math.min(idx, 6) * 65}ms` } as React.CSSProperties}
+              className="reveal-child snap-start shrink-0 w-[275px] sm:w-[320px]"
             />
           ))}
         </HorizontalCarousel>
 
         {/* 10. From Amma's Memories Spotlight */}
         {spotlightStory && (
-          <section className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            <div className="lg:col-span-6 min-h-[280px]">
+          <section
+            ref={storyReveal.ref}
+            className={`reveal-section ${storyReveal.visible ? 'is-visible' : ''} rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch`}
+          >
+            <div className="lg:col-span-6 min-h-[280px] reveal-child" style={{ '--enter-delay': '40ms' } as React.CSSProperties}>
               <SafeImage
                 src={spotlightStory.imageUrl}
                 alt={spotlightStory.title}
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center space-y-5">
+            <div
+              className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center space-y-5 reveal-child"
+              style={{ '--enter-delay': '140ms' } as React.CSSProperties}
+            >
               <p className="text-xs font-medium text-[#C47752] dark:text-[#D48763]">
                 {t('memoriesSpotlightKicker')}
               </p>
@@ -496,7 +543,10 @@ export function HomepageView({
         )}
 
         {/* 11. Preserve Heritage CTA */}
-        <section className="rounded-2xl bg-[#183426] dark:bg-[#1A231E] border border-[#2C3A32] text-[#F7F3EA] p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <section
+          ref={ctaReveal.ref}
+          className={`reveal-section ${ctaReveal.visible ? 'is-visible' : ''} rounded-2xl bg-[#183426] dark:bg-[#1A231E] border border-[#2C3A32] text-[#F7F3EA] p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6`}
+        >
           <div className="space-y-2 max-w-xl">
             <p className="text-xs font-medium text-[#D9AC56]">Amma&apos;s Kitchen · {t('brandTamil')}</p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold [text-wrap:balance]">
@@ -516,7 +566,10 @@ export function HomepageView({
       </div>
 
       {/* 12. Meaningful Bilingual Footer */}
-      <footer className="border-t border-[#E3DDD0] dark:border-[#2C3A32] pt-10 pb-8">
+      <footer
+        ref={footerReveal.ref}
+        className={`reveal-section ${footerReveal.visible ? 'is-visible' : ''} border-t border-[#E3DDD0] dark:border-[#2C3A32] pt-10 pb-8`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs text-[#5A625B] dark:text-[#B0B8AF]">
           <div className="md:col-span-5 space-y-2">
             <p className="font-display text-lg font-semibold text-[#183426] dark:text-[#F4EFE4]">

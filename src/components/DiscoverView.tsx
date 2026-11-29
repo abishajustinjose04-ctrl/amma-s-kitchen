@@ -1,5 +1,5 @@
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../i18n/translations';
 import { FOOD_CATEGORIES, type Cookbook, type Recipe, type SearchFilters } from '../types';
 import { filterRecipes } from '../utils/recipeMath';
@@ -91,15 +91,30 @@ export function DiscoverView({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 space-y-8">
       <div className="space-y-2 max-w-2xl">
-        <p className="text-xs font-medium text-[#C47752] dark:text-[#D48763]">{t('discoverKicker')}</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
+        <p className="animate-enter text-xs font-medium text-[#C47752] dark:text-[#D48763]">
+          {t('discoverKicker')}
+        </p>
+        <h1
+          className="animate-enter font-display text-3xl sm:text-4xl font-semibold text-[#183426] dark:text-[#F4EFE4]"
+          style={{ '--enter-delay': '80ms' } as CSSProperties}
+        >
           {t('discoverTitle')}
         </h1>
-        <p className="text-sm text-[#5A625B] dark:text-[#B0B8AF]">{t('discoverSub')}</p>
+        <p
+          className="animate-enter text-sm text-[#5A625B] dark:text-[#B0B8AF]"
+          style={{ '--enter-delay': '150ms' } as CSSProperties}
+        >
+          {t('discoverSub')}
+        </p>
       </div>
 
       {/* 13 Food Category Tabs */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Food categories">
+      <div
+        className="animate-enter flex flex-wrap gap-2"
+        style={{ '--enter-delay': '140ms' } as CSSProperties}
+        role="tablist"
+        aria-label="Food categories"
+      >
         <button
           type="button"
           role="tab"
@@ -136,7 +151,10 @@ export function DiscoverView({
       </div>
 
       {/* Search Bar & Fine-Grained Filters */}
-      <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-5 space-y-4">
+      <div
+        className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-5 space-y-4"
+        style={{ '--enter-delay': '200ms' } as CSSProperties}
+      >
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A625B]" aria-hidden="true" />
@@ -295,10 +313,11 @@ export function DiscoverView({
             Matching Cookbooks
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {matchingCookbooks.map((cb) => (
+            {matchingCookbooks.map((cb, idx) => (
               <div
                 key={cb.id}
-                className="rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-4 flex items-center gap-4"
+                style={{ '--enter-delay': `${Math.min(idx, 5) * 55}ms` } as CSSProperties}
+                className="animate-enter rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-4 flex items-center gap-4"
               >
                 <SafeImage
                   src={cb.coverImage}
@@ -317,13 +336,13 @@ export function DiscoverView({
 
       {/* Results Grid */}
       <div className="space-y-4">
-        <p className="text-sm text-[#5A625B] dark:text-[#B0B8AF] font-mono-tabular">
+        <p className="animate-enter text-sm text-[#5A625B] dark:text-[#B0B8AF] font-mono-tabular" style={{ '--enter-delay': '220ms' } as CSSProperties}>
           Showing {filtered.length} {filtered.length === 1 ? 'recipe' : 'recipes'}
           {filters.category !== 'All' ? ` · ${translateCategory(filters.category)}` : ''}
         </p>
 
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-4">
+          <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-4">
             <h3 className="font-display text-2xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
               No matching recipes found
             </h3>
@@ -340,13 +359,15 @@ export function DiscoverView({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((recipe) => (
+            {filtered.map((recipe, idx) => (
               <RecipeCard
                 key={recipe.id}
                 recipe={recipe}
                 onSelect={onSelectRecipe}
                 onToggleFavourite={onToggleFavourite}
                 onToggleSave={onToggleSave}
+                className="animate-enter"
+                style={{ '--enter-delay': `${Math.min(idx, 9) * 45}ms` } as CSSProperties}
               />
             ))}
           </div>

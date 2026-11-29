@@ -16,7 +16,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../i18n/translations';
 import { api, ApiError } from '../services/api';
 import {
@@ -511,20 +511,29 @@ export function RecipeCreatorView({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 pb-24 space-y-8">
       <div className="space-y-2">
-        <p className="text-xs font-medium text-[#C47752] dark:text-[#D48763]">
+        <p className="animate-enter text-xs font-medium text-[#C47752] dark:text-[#D48763]">
           {editingRecipe ? 'Edit Family Recipe' : 'Free-Tier AI & Family Recipe Studio'}
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
+        <h1
+          className="animate-enter font-display text-3xl sm:text-4xl font-semibold text-[#183426] dark:text-[#F4EFE4]"
+          style={{ '--enter-delay': '80ms' } as CSSProperties}
+        >
           {t('creatorTitle')}
         </h1>
-        <p className="text-sm text-[#5A625B] dark:text-[#B0B8AF]">
+        <p
+          className="animate-enter text-sm text-[#5A625B] dark:text-[#B0B8AF]"
+          style={{ '--enter-delay': '150ms' } as CSSProperties}
+        >
           Preserve a dish by voice, text, or photographing Amma&apos;s handwritten recipe card — or write directly below.
         </p>
       </div>
 
       {/* Mode Switcher */}
       {!editingRecipe && (
-        <div className="flex flex-wrap gap-2">
+        <div
+          className="animate-enter flex flex-wrap gap-2"
+          style={{ '--enter-delay': '180ms' } as CSSProperties}
+        >
           <button
             type="button"
             onClick={() => setCreatorMode('voice-text')}

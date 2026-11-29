@@ -10,6 +10,7 @@ interface RecipeCardProps {
   onToggleFavourite?: (recipeId: number, e: React.MouseEvent) => void;
   onToggleSave?: (recipeId: number, e: React.MouseEvent) => void;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 export function RecipeCard({
@@ -18,6 +19,7 @@ export function RecipeCard({
   onToggleFavourite,
   onToggleSave,
   className = '',
+  style,
 }: RecipeCardProps) {
   const { language, translateCategory } = useLanguage();
   const totalTime = recipe.prepTime + recipe.cookTime;
@@ -30,6 +32,7 @@ export function RecipeCard({
 
   return (
     <article
+      style={style}
       className={`group rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md flex flex-col ${className}`}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-[#EFE9DC] dark:bg-[#222D27]">

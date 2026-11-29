@@ -1,5 +1,5 @@
 import { BookHeart, ImagePlus, Plus, Sparkles, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../i18n/translations';
 import { api, ApiError } from '../services/api';
 import type { FamilyStory, Recipe, User } from '../types';
@@ -139,15 +139,24 @@ export function FamilyStoriesView({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 space-y-10">
       {/* Warm Nostalgic Editorial Header */}
-      <div className="rounded-2xl border border-[#C47752]/30 bg-gradient-to-br from-[#FFFDF8] via-[#F7F3EA] to-[#EFE4D0] dark:from-[#1A231E] dark:via-[#17201B] dark:to-[#121915] p-6 sm:p-10 flex flex-wrap items-end justify-between gap-6">
+      <div className="animate-enter rounded-2xl border border-[#C47752]/30 bg-gradient-to-br from-[#FFFDF8] via-[#F7F3EA] to-[#EFE4D0] dark:from-[#1A231E] dark:via-[#17201B] dark:to-[#121915] p-6 sm:p-10 flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl space-y-2.5">
-          <p className="text-xs font-semibold text-[#C47752] dark:text-[#D9AC56]">
+          <p
+            className="animate-enter text-xs font-semibold text-[#C47752] dark:text-[#D9AC56]"
+            style={{ '--enter-delay': '60ms' } as CSSProperties}
+          >
             Heirloom Keepsakes · அம்மாவின் நினைவுகள்
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#183426] dark:text-[#F4EFE4] [text-wrap:balance]">
+          <h1
+            className="animate-enter font-display text-3xl sm:text-5xl font-semibold text-[#183426] dark:text-[#F4EFE4] [text-wrap:balance]"
+            style={{ '--enter-delay': '120ms' } as CSSProperties}
+          >
             {t('memoriesTitle')}
           </h1>
-          <p className="text-sm sm:text-base text-[#5A625B] dark:text-[#B0B8AF] leading-relaxed">
+          <p
+            className="animate-enter text-sm sm:text-base text-[#5A625B] dark:text-[#B0B8AF] leading-relaxed"
+            style={{ '--enter-delay': '180ms' } as CSSProperties}
+          >
             {t('memoriesSubtitle')}
           </p>
         </div>
@@ -161,7 +170,8 @@ export function FamilyStoriesView({
             }
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#254735] hover:bg-[#183426] text-[#FFFDF8] text-xs sm:text-sm font-semibold cursor-pointer shrink-0"
+          style={{ '--enter-delay': '200ms' } as CSSProperties}
+          className="animate-enter inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#254735] hover:bg-[#183426] text-[#FFFDF8] text-xs sm:text-sm font-semibold cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           {t('preserveMemory')}
@@ -169,7 +179,7 @@ export function FamilyStoriesView({
       </div>
 
       {/* Filter by Occasion */}
-      <div className="flex flex-wrap gap-2">
+      <div className="animate-enter flex flex-wrap gap-2" style={{ '--enter-delay': '160ms' } as CSSProperties}>
         {occasions.map((occ) => (
           <button
             key={occ}
@@ -188,10 +198,11 @@ export function FamilyStoriesView({
 
       {/* Heirloom Memory Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {filteredStories.map((story) => (
+        {filteredStories.map((story, idx) => (
           <article
             key={story.id}
-            className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden flex flex-col shadow-xs"
+            style={{ '--enter-delay': `${Math.min(idx, 6) * 65}ms` } as CSSProperties}
+            className="animate-enter-media rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden flex flex-col shadow-xs"
           >
             <div className="aspect-[16/10] overflow-hidden">
               <SafeImage

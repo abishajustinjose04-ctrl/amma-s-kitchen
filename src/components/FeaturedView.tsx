@@ -1,5 +1,6 @@
 import { ArrowRight, Clock, Sparkles, Star } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import { useLanguage } from '../i18n/translations';
 import type { Cookbook, Recipe } from '../types';
 import { RecipeCard } from './RecipeCard';
@@ -55,22 +56,38 @@ export function FeaturedView({
       .slice(0, 6);
   }, [recipes]);
 
+  const picksReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const seasonalReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const traditionalReveal = useRevealOnScroll<HTMLElement>(0.06);
+  const collectionsReveal = useRevealOnScroll<HTMLElement>(0.06);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 space-y-16">
       {/* Header */}
       <header className="space-y-2 max-w-3xl">
-        <p className="text-xs font-medium text-[#C47752] dark:text-[#D48763]">{t('featuredHubKicker')}</p>
-        <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#183426] dark:text-[#F4EFE4] [text-wrap:balance]">
+        <p className="animate-enter text-xs font-medium text-[#C47752] dark:text-[#D48763]">
+          {t('featuredHubKicker')}
+        </p>
+        <h1
+          className="animate-enter font-display text-3xl sm:text-5xl font-semibold text-[#183426] dark:text-[#F4EFE4] [text-wrap:balance]"
+          style={{ '--enter-delay': '80ms' } as CSSProperties}
+        >
           {t('featuredHubTitle')}
         </h1>
-        <p className="text-sm sm:text-base text-[#5A625B] dark:text-[#B0B8AF] leading-relaxed">
+        <p
+          className="animate-enter text-sm sm:text-base text-[#5A625B] dark:text-[#B0B8AF] leading-relaxed"
+          style={{ '--enter-delay': '160ms' } as CSSProperties}
+        >
           {t('featuredHubSub')}
         </p>
       </header>
 
       {/* Spotlight Spread: Recipe of the Day */}
       {recipeOfDay && (
-        <section className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
+        <section
+          className="animate-enter-media rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm"
+          style={{ '--enter-delay': '120ms' } as CSSProperties}
+        >
           <div className="lg:col-span-7 relative min-h-[300px] sm:min-h-[380px] overflow-hidden">
             <SafeImage
               src={recipeOfDay.imageUrl}
@@ -141,7 +158,10 @@ export function FeaturedView({
       )}
 
       {/* Editor's Picks */}
-      <section className="space-y-5">
+      <section
+        ref={picksReveal.ref}
+        className={`reveal-section ${picksReveal.visible ? 'is-visible' : ''} space-y-5`}
+      >
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
@@ -160,20 +180,25 @@ export function FeaturedView({
           </button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {editorsPicks.map((r) => (
+          {editorsPicks.map((r, idx) => (
             <RecipeCard
               key={r.id}
               recipe={r}
               onSelect={onSelectRecipe}
               onToggleFavourite={onToggleFavourite}
               onToggleSave={onToggleSave}
+              className="reveal-child"
+              style={{ '--enter-delay': `${Math.min(idx, 5) * 65}ms` } as CSSProperties}
             />
           ))}
         </div>
       </section>
 
       {/* Seasonal & Comforting Table */}
-      <section className="space-y-5">
+      <section
+        ref={seasonalReveal.ref}
+        className={`reveal-section ${seasonalReveal.visible ? 'is-visible' : ''} space-y-5`}
+      >
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
@@ -192,20 +217,25 @@ export function FeaturedView({
           </button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {seasonalComforts.map((r) => (
+          {seasonalComforts.map((r, idx) => (
             <RecipeCard
               key={r.id}
               recipe={r}
               onSelect={onSelectRecipe}
               onToggleFavourite={onToggleFavourite}
               onToggleSave={onToggleSave}
+              className="reveal-child"
+              style={{ '--enter-delay': `${Math.min(idx, 5) * 65}ms` } as CSSProperties}
             />
           ))}
         </div>
       </section>
 
       {/* Traditional Family Favourites */}
-      <section className="space-y-5">
+      <section
+        ref={traditionalReveal.ref}
+        className={`reveal-section ${traditionalReveal.visible ? 'is-visible' : ''} space-y-5`}
+      >
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
@@ -224,13 +254,15 @@ export function FeaturedView({
           </button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {traditionalFavs.map((r) => (
+          {traditionalFavs.map((r, idx) => (
             <RecipeCard
               key={r.id}
               recipe={r}
               onSelect={onSelectRecipe}
               onToggleFavourite={onToggleFavourite}
               onToggleSave={onToggleSave}
+              className="reveal-child"
+              style={{ '--enter-delay': `${Math.min(idx, 5) * 65}ms` } as CSSProperties}
             />
           ))}
         </div>
@@ -238,15 +270,19 @@ export function FeaturedView({
 
       {/* Special Cookbook Collections */}
       {cookbooks.length > 0 && (
-        <section className="space-y-5">
+        <section
+          ref={collectionsReveal.ref}
+          className={`reveal-section ${collectionsReveal.visible ? 'is-visible' : ''} space-y-5`}
+        >
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
             {t('curatedCollectionsTitle')}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {cookbooks.map((cb) => (
+            {cookbooks.map((cb, idx) => (
               <article
                 key={cb.id}
-                className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden flex flex-col"
+                style={{ '--enter-delay': `${Math.min(idx, 7) * 60}ms` } as CSSProperties}
+                className="reveal-child rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden flex flex-col"
               >
                 <div className="aspect-[16/10] overflow-hidden">
                   <SafeImage src={cb.coverImage} alt={cb.title} className="w-full h-full object-cover" />

@@ -11,7 +11,7 @@ import {
   Plus,
   UtensilsCrossed,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../i18n/translations';
 import { api, ApiError, setAuthToken } from '../services/api';
 import { FOOD_CATEGORIES, type Cookbook, type CookingActivityItem, type Recipe, type User } from '../types';
@@ -119,7 +119,7 @@ export function ProfileView({
 
   if (!currentUser) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
+      <div className="animate-enter max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
         <ChefHat className="w-10 h-10 mx-auto text-[#C47752]" aria-hidden="true" />
         <h1 className="font-display text-3xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
           {t('profileTitle')}
@@ -211,7 +211,7 @@ export function ProfileView({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 space-y-8">
       {/* Header Card */}
-      <section className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 sm:p-8 space-y-6">
+      <section className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="relative">
@@ -292,23 +292,23 @@ export function ProfileView({
 
         {/* Quick Kitchen Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-4 border-t border-[#E3DDD0] dark:border-[#2C3A32]">
-          <div className="rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3">
+          <div className="animate-enter rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3" style={{ '--enter-delay': '60ms' } as CSSProperties}>
             <p className="text-[11px] text-[#5A625B] dark:text-[#B0B8AF]">{t('tabCreated')}</p>
             <p className="font-mono-tabular text-xl font-semibold mt-0.5">{created.length}</p>
           </div>
-          <div className="rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3">
+          <div className="animate-enter rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3" style={{ '--enter-delay': '110ms' } as CSSProperties}>
             <p className="text-[11px] text-[#5A625B] dark:text-[#B0B8AF]">{t('tabSaved')}</p>
             <p className="font-mono-tabular text-xl font-semibold mt-0.5">{saved.length}</p>
           </div>
-          <div className="rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3">
+          <div className="animate-enter rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3" style={{ '--enter-delay': '160ms' } as CSSProperties}>
             <p className="text-[11px] text-[#5A625B] dark:text-[#B0B8AF]">{t('tabFavourites')}</p>
             <p className="font-mono-tabular text-xl font-semibold mt-0.5">{favourites.length}</p>
           </div>
-          <div className="rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3">
+          <div className="animate-enter rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3" style={{ '--enter-delay': '210ms' } as CSSProperties}>
             <p className="text-[11px] text-[#5A625B] dark:text-[#B0B8AF]">{t('tabCookbooks')}</p>
             <p className="font-mono-tabular text-xl font-semibold mt-0.5">{cookbooks.length}</p>
           </div>
-          <div className="rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3">
+          <div className="animate-enter rounded-xl bg-[#F7F3EA] dark:bg-[#121915] p-3" style={{ '--enter-delay': '260ms' } as CSSProperties}>
             <p className="text-[11px] text-[#5A625B] dark:text-[#B0B8AF]">{t('tabActivity')}</p>
             <p className="font-mono-tabular text-xl font-semibold mt-0.5">{activity.length}</p>
           </div>
@@ -429,7 +429,10 @@ export function ProfileView({
       </section>
 
       {/* Profile Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div
+        className="animate-enter flex flex-wrap items-center justify-between gap-4"
+        style={{ '--enter-delay': '140ms' } as CSSProperties}
+      >
         <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[#EFE9DC] dark:bg-[#222D27]">
           {[
             { id: 'created' as const, label: `${t('tabCreated')} (${created.length})`, icon: UtensilsCrossed },
@@ -475,57 +478,63 @@ export function ProfileView({
         <p className="text-sm text-[#5A625B]">Loading your kitchen records...</p>
       ) : activeTab === 'created' ? (
         created.length === 0 ? (
-          <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-3">
+          <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-3">
             <p className="font-display text-xl font-semibold">No recipes created yet</p>
             <p className="text-sm text-[#5A625B]">Add your first dish by voice, text, or handwritten note.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {created.map((r) => (
+            {created.map((r, idx) => (
               <RecipeCard
                 key={r.id}
                 recipe={r}
                 onSelect={onSelectRecipe}
                 onToggleFavourite={onToggleFavourite}
                 onToggleSave={onToggleSave}
+                className="animate-enter"
+                style={{ '--enter-delay': `${Math.min(idx, 9) * 45}ms` } as CSSProperties}
               />
             ))}
           </div>
         )
       ) : activeTab === 'saved' ? (
         saved.length === 0 ? (
-          <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
+          <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
             <p className="font-display text-xl font-semibold">No saved recipes yet</p>
             <p className="text-sm text-[#5A625B]">Tap the bookmark icon on any recipe card to save it here for quick cooking.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {saved.map((r) => (
+            {saved.map((r, idx) => (
               <RecipeCard
                 key={r.id}
                 recipe={r}
                 onSelect={onSelectRecipe}
                 onToggleFavourite={onToggleFavourite}
                 onToggleSave={onToggleSave}
+                className="animate-enter"
+                style={{ '--enter-delay': `${Math.min(idx, 9) * 45}ms` } as CSSProperties}
               />
             ))}
           </div>
         )
       ) : activeTab === 'favourites' ? (
         favourites.length === 0 ? (
-          <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
+          <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
             <p className="font-display text-xl font-semibold">No favourite recipes yet</p>
             <p className="text-sm text-[#5A625B]">Heart the dishes you love most to keep them close.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {favourites.map((r) => (
+            {favourites.map((r, idx) => (
               <RecipeCard
                 key={r.id}
                 recipe={r}
                 onSelect={onSelectRecipe}
                 onToggleFavourite={onToggleFavourite}
                 onToggleSave={onToggleSave}
+                className="animate-enter"
+                style={{ '--enter-delay': `${Math.min(idx, 9) * 45}ms` } as CSSProperties}
               />
             ))}
           </div>
@@ -533,7 +542,7 @@ export function ProfileView({
       ) : activeTab === 'cookbooks' ? (
         selectedCookbook ? (
           <div className="space-y-5">
-            <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-5 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <button
                   type="button"
@@ -554,36 +563,39 @@ export function ProfileView({
             </div>
 
             {selectedCookbookRecipes.length === 0 ? (
-              <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center text-sm text-[#5A625B]">
+              <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center text-sm text-[#5A625B]">
                 No recipes in this cookbook yet.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {selectedCookbookRecipes.map((r) => (
+                {selectedCookbookRecipes.map((r, idx) => (
                   <RecipeCard
                     key={r.id}
                     recipe={r}
                     onSelect={onSelectRecipe}
                     onToggleFavourite={onToggleFavourite}
                     onToggleSave={onToggleSave}
+                    className="animate-enter"
+                    style={{ '--enter-delay': `${Math.min(idx, 9) * 45}ms` } as CSSProperties}
                   />
                 ))}
               </div>
             )}
           </div>
         ) : cookbooks.length === 0 ? (
-          <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
+          <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
             <p className="font-display text-xl font-semibold">No personal cookbooks yet</p>
             <p className="text-sm text-[#5A625B]">Visit My Cookbook to organise dishes into themed collections.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {cookbooks.map((cb) => (
+            {cookbooks.map((cb, idx) => (
               <button
                 key={cb.id}
                 type="button"
                 onClick={() => setSelectedCookbookId(cb.id)}
-                className="group text-left rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden hover:border-[#254735] dark:hover:border-[#D9AC56] transition-all cursor-pointer"
+                style={{ '--enter-delay': `${Math.min(idx, 9) * 50}ms` } as CSSProperties}
+                className="animate-enter group text-left rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden hover:border-[#254735] dark:hover:border-[#D9AC56] transition-all cursor-pointer"
               >
                 <div className="aspect-[16/10] overflow-hidden">
                   <SafeImage
@@ -604,13 +616,13 @@ export function ProfileView({
           </div>
         )
       ) : activity.length === 0 ? (
-        <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
+        <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
           <p className="font-display text-xl font-semibold">No cooking check-ins yet</p>
           <p className="text-sm text-[#5A625B]">Tap &ldquo;{t('iMadeThis')}&rdquo; on any recipe page after cooking a meal.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {activity.map((item) => {
+          {activity.map((item, idx) => {
             const linkedRecipe = recipeLookup.get(item.recipeId);
             return (
               <button
@@ -618,7 +630,8 @@ export function ProfileView({
                 type="button"
                 disabled={!linkedRecipe}
                 onClick={() => linkedRecipe && onSelectRecipe(linkedRecipe)}
-                className="text-left rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-4 flex items-center gap-4 hover:border-[#254735] dark:hover:border-[#D9AC56] transition-colors cursor-pointer disabled:cursor-default"
+                style={{ '--enter-delay': `${Math.min(idx, 9) * 45}ms` } as CSSProperties}
+                className="animate-enter text-left rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-4 flex items-center gap-4 hover:border-[#254735] dark:hover:border-[#D9AC56] transition-colors cursor-pointer disabled:cursor-default"
               >
                 <SafeImage src={item.recipeImage} alt={item.recipeTitle} className="w-16 h-16 rounded-lg object-cover shrink-0" />
                 <div className="min-w-0 flex-1">

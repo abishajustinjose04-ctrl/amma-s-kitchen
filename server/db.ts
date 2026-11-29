@@ -2,7 +2,9 @@ import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const dataDir = path.resolve(process.cwd(), 'data');
+const dataDir = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.resolve(process.cwd(), 'data');
 if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
@@ -13,10 +15,27 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 const dbPath = path.join(dataDir, 'ammas_kitchen.db');
+const seedDbPath = path.resolve(process.cwd(), 'data', 'seed.sqlite');
+if (process.env.DATA_DIR && !fs.existsSync(dbPath) && fs.existsSync(seedDbPath)) {
+  fs.copyFileSync(seedDbPath, dbPath);
+}
+
 export const db = new Database(dbPath);
 
-db.pragma('busy_timeout = 5000');
-db.pragma('journal_mode = DELETE');
+db.pragma('busy_timeout = 15000');
+try {
+  // Litestream under Embarko DATA_DIR requires WAL mode and may already hold the DB open during rolling deploys.
+  if (process.env.DATA_DIR) {
+    const currentMode = db.pragma('journal_mode', { simple: true });
+    if (String(currentMode).toLowerCase() !== 'wal') {
+      db.pragma('journal_mode = WAL');
+    }
+  } else {
+    db.pragma('journal_mode = DELETE');
+  }
+} catch (err) {
+  console.warn('Could not switch SQLite journal_mode on startup:', err);
+}
 db.pragma('synchronous = NORMAL');
 db.pragma('foreign_keys = ON');
 
@@ -28,7 +47,11 @@ function ensureColumn(table: string, colName: string, definition: string): void 
 }
 
 export function initDatabase(): void {
-  db.exec(`
+  const hasCoreSchema = db
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'reports'")
+    .get();
+  if (!hasCoreSchema) {
+    db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -258,6 +281,7 @@ export function initDatabase(): void {
     CREATE INDEX IF NOT EXISTS idx_views_user ON recipe_views(user_id, viewed_at);
     CREATE INDEX IF NOT EXISTS idx_cooking_activity_user ON cooking_activity(user_id, cooked_at);
   `);
+  }
 
   // Safe additive schema migrations (preserves all existing user data)
   ensureColumn('users', 'favorite_cuisines_json', "TEXT NOT NULL DEFAULT '[]'");
@@ -292,6 +316,28 @@ function getOrCreateCurator(
 }
 
 function seedSampleData(): void {
+  const demoRecipes = (
+    db.prepare('SELECT COUNT(*) as cnt FROM recipes WHERE is_demo = 1').get() as { cnt: number }
+  ).cnt;
+  const demoCookbooks = (
+    db.prepare('SELECT COUNT(*) as cnt FROM cookbooks WHERE is_demo = 1').get() as { cnt: number }
+  ).cnt;
+  const demoStories = (
+    db.prepare('SELECT COUNT(*) as cnt FROM family_stories WHERE is_demo = 1').get() as { cnt: number }
+  ).cnt;
+  const needsLegacyFix = db
+    .prepare(
+      `SELECT 1 FROM recipes
+       WHERE (slug = 'thakkali-sadam-tomato-rice' AND image_url LIKE '%hero_ammas_feast%')
+          OR (slug = 'vegetable-chow-chow-kootu' AND image_url LIKE '%recipe_idli_sambar%')
+          OR categories_json = '[]'
+       LIMIT 1`
+    )
+    .get();
+  if (demoRecipes >= 26 && demoCookbooks >= 4 && demoStories >= 4 && !needsLegacyFix) {
+    return;
+  }
+
   const u1 = getOrCreateCurator(
     'Meenakshi Sundaram',
     'curator-meenakshi@sample.ammaskitchen.local',

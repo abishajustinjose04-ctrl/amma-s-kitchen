@@ -94,12 +94,13 @@ export function HowItWorksSection({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {steps.map((step) => {
+        {steps.map((step, idx) => {
           const Icon = step.icon;
           return (
             <div
               key={step.num}
-              className="rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#F7F3EA] dark:bg-[#121915] p-6 flex flex-col justify-between gap-5 transition-transform duration-200 hover:-translate-y-0.5"
+              style={{ '--enter-delay': `${idx * 100}ms` } as React.CSSProperties}
+              className="reveal-child rounded-xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#F7F3EA] dark:bg-[#121915] p-6 flex flex-col justify-between gap-5 transition-transform duration-200 hover:-translate-y-0.5"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">

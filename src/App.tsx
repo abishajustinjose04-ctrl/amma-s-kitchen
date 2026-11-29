@@ -549,7 +549,23 @@ export default function App() {
                 onRecipeMutated={(updated) => {
                   setPublicRecipes((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
                   setMyRecipes((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-                  setSavedRecipes((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+                  setSavedRecipes((prev) => {
+                    if (updated.isSaved) {
+                      return prev.some((r) => r.id === updated.id)
+                        ? prev.map((r) => (r.id === updated.id ? updated : r))
+                        : [updated, ...prev];
+                    }
+                    return prev.filter((r) => r.id !== updated.id);
+                  });
+                  setFavouriteRecipes((prev) => {
+                    if (updated.isFavourited) {
+                      return prev.some((r) => r.id === updated.id)
+                        ? prev.map((r) => (r.id === updated.id ? updated : r))
+                        : [updated, ...prev];
+                    }
+                    return prev.filter((r) => r.id !== updated.id);
+                  });
+                  void refreshUserCollections(user);
                 }}
               />
             ) : activeTab === 'home' ? (

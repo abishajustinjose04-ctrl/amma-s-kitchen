@@ -1,5 +1,6 @@
 import { AlertCircle, BookmarkPlus, ChefHat, Clock, Plus, Search, ShoppingBag, Sparkles, Utensils, X } from 'lucide-react';
 import { useState } from 'react';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import { api, ApiError } from '../services/api';
 import type { AiIngredientSuggestion, Recipe } from '../types';
 import { normalizeAiRecommendations } from '../utils/recipeMath';
@@ -41,6 +42,7 @@ export function CookWithWhatYouHave({
   onOpenPlatingSuggestion,
   onSelectExistingRecipe,
 }: CookWithWhatYouHaveProps) {
+  const { ref: sectionRef, visible } = useRevealOnScroll<HTMLElement>(0.06);
   const [selectedIngredients, setSelectedIngredients] = useState<string[]>(['Rice', 'Tomato', 'Onion', 'Egg']);
   const [customInput, setCustomInput] = useState('');
   const [ingredientSearch, setIngredientSearch] = useState('');
@@ -127,8 +129,9 @@ export function CookWithWhatYouHave({
 
   return (
     <section
+      ref={sectionRef}
       id="cook-with-what-you-have"
-      className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 sm:p-10"
+      className={`reveal-section ${visible ? 'is-visible' : ''} rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-6 sm:p-10`}
     >
       <div className="max-w-3xl">
         <p className="text-xs font-medium text-[#C47752] dark:text-[#D48763] mb-2">

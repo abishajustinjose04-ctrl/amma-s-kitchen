@@ -1,5 +1,5 @@
 import { ArrowLeft, BookOpen, FolderPlus, Lock, Plus, Search, Trash2, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { api, ApiError } from '../services/api';
 import type { Cookbook, Recipe, User } from '../types';
 import { RecipeCard } from './RecipeCard';
@@ -149,7 +149,7 @@ export function MyCookbookView({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="animate-enter">
           <p className="text-xs font-medium text-[#C47752] dark:text-[#D48763]">Personal Collection</p>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
             My Cookbook
@@ -159,7 +159,7 @@ export function MyCookbookView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="animate-enter flex items-center gap-2" style={{ '--enter-delay': '90ms' } as CSSProperties}>
           {currentUser && (
             <button
               type="button"
@@ -185,7 +185,7 @@ export function MyCookbookView({
       </div>
 
       {!currentUser ? (
-        <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div className="animate-enter-media rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div className="md:col-span-7 space-y-4">
             <h2 className="font-display text-2xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
               Save your family&apos;s dishes in your own private cookbook
@@ -228,7 +228,10 @@ export function MyCookbookView({
       ) : (
         <>
           {/* Navigation Tabs & Collection Search */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div
+            className="animate-enter flex flex-wrap items-center justify-between gap-4"
+            style={{ '--enter-delay': '120ms' } as CSSProperties}
+          >
             <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[#EFE9DC] dark:bg-[#222D27]">
               {[
                 { id: 'mine' as const, label: `My Recipes (${myRecipes.length})` },
@@ -276,7 +279,7 @@ export function MyCookbookView({
           {subTab === 'cookbooks' ? (
             selectedCookbook ? (
               <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-5">
+                <div className="animate-enter flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-5">
                   <div className="space-y-1">
                     <button
                       type="button"
@@ -307,7 +310,7 @@ export function MyCookbookView({
                 </div>
 
                 {selectedCookbookRecipes.length === 0 ? (
-                  <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
+                  <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-2">
                     <p className="font-display text-xl font-semibold">This cookbook has no recipes yet</p>
                     <p className="text-sm text-[#5A625B] dark:text-[#B0B8AF]">
                       Open any recipe and use &ldquo;Save to Cookbook&rdquo; to add dishes to {selectedCookbook.title}.
@@ -315,8 +318,12 @@ export function MyCookbookView({
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {selectedCookbookRecipes.map((r) => (
-                      <div key={r.id} className="space-y-2">
+                    {selectedCookbookRecipes.map((r, idx) => (
+                      <div
+                        key={r.id}
+                        style={{ '--enter-delay': `${Math.min(idx, 9) * 45}ms` } as CSSProperties}
+                        className="animate-enter space-y-2"
+                      >
                         <RecipeCard
                           recipe={r}
                           onSelect={onSelectRecipe}
@@ -340,7 +347,7 @@ export function MyCookbookView({
                 )}
               </div>
             ) : myCookbooks.length === 0 ? (
-              <div className="rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-3">
+              <div className="animate-enter rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-10 text-center space-y-3">
                 <BookOpen className="w-8 h-8 mx-auto text-[#C47752]" aria-hidden="true" />
                 <h2 className="font-display text-xl font-semibold">Organise your recipes into Cookbooks</h2>
                 <p className="text-sm text-[#5A625B] dark:text-[#B0B8AF] max-w-md mx-auto">
@@ -359,12 +366,13 @@ export function MyCookbookView({
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {myCookbooks.map((cb) => (
+                {myCookbooks.map((cb, idx) => (
                   <button
                     key={cb.id}
                     type="button"
                     onClick={() => setSelectedCookbookId(cb.id)}
-                    className="group text-left rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden hover:border-[#254735] dark:hover:border-[#D9AC56] transition-all cursor-pointer flex flex-col"
+                    style={{ '--enter-delay': `${Math.min(idx, 9) * 50}ms` } as CSSProperties}
+                    className="animate-enter group text-left rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] overflow-hidden hover:border-[#254735] dark:hover:border-[#D9AC56] transition-all cursor-pointer flex flex-col"
                   >
                     <div className="aspect-[16/10] w-full overflow-hidden">
                       <SafeImage
@@ -399,19 +407,21 @@ export function MyCookbookView({
             )
           ) : displayedRecipes.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {displayedRecipes.map((r) => (
+              {displayedRecipes.map((r, idx) => (
                 <RecipeCard
                   key={r.id}
                   recipe={r}
                   onSelect={onSelectRecipe}
                   onToggleFavourite={onToggleFavourite}
                   onToggleSave={onToggleSave}
+                  className="animate-enter"
+                  style={{ '--enter-delay': `${Math.min(idx, 9) * 45}ms` } as CSSProperties}
                 />
               ))}
             </div>
           ) : (
             /* Warm Empty State + Featured Inspiration Card */
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="animate-enter grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               <div className="lg:col-span-7 rounded-2xl border border-[#E3DDD0] dark:border-[#2C3A32] bg-[#FFFDF8] dark:bg-[#1A231E] p-8 flex flex-col justify-center space-y-4">
                 <h2 className="font-display text-2xl font-semibold text-[#183426] dark:text-[#F4EFE4]">
                   {subTab === 'saved'

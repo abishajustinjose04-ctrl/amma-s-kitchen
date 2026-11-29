@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 
 interface HorizontalCarouselProps {
   title: string;
@@ -16,6 +17,7 @@ export function HorizontalCarousel({
   actionLabel,
   onAction,
 }: HorizontalCarouselProps) {
+  const { ref: sectionRef, visible } = useRevealOnScroll<HTMLElement>(0.06);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
@@ -67,7 +69,10 @@ export function HorizontalCarousel({
   };
 
   return (
-    <section className="space-y-5">
+    <section
+      ref={sectionRef}
+      className={`reveal-section ${visible ? 'is-visible' : ''} space-y-5`}
+    >
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#183426] dark:text-[#F4EFE4]">
