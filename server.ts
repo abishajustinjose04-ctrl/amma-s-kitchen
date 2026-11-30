@@ -1,7 +1,9 @@
 import 'dotenv/config';
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import express from 'express';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {
   attachUser,
@@ -1563,6 +1565,74 @@ const DEMO_DOWNLOAD_FILES = new Map<string, { contentType: string; label: string
   ],
 ]);
 
+app.post(
+  '/demo-downloads/merge-voice',
+  express.raw({ type: 'application/octet-stream', limit: '25mb' }),
+  (req, res) => {
+    const target = req.header('x-target-video') === '9x16' ? '9x16' : '16x9';
+    const rawExt = String(req.header('x-audio-ext') || 'webm').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const allowedExt = new Set(['mp3', 'wav', 'm4a', 'webm', 'ogg', 'aac']);
+    const ext = allowedExt.has(rawExt) ? rawExt : 'webm';
+    const audioBuf = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+
+    if (audioBuf.length < 256) {
+      res.status(400).json({ error: 'Please record or choose a valid audio file first.' });
+      return;
+    }
+
+    const baseName = target === '9x16' ? 'ammas_kitchen_reels_1080x1920.mp4' : 'ammas_kitchen_demo_1080p.mp4';
+    const outName = target === '9x16' ? 'ammas_kitchen_reels_1080x1920_voiced.mp4' : 'ammas_kitchen_demo_1080p_voiced.mp4';
+    const videoPath = path.resolve(DEMO_ARTIFACTS_DIR, baseName);
+    if (!fs.existsSync(videoPath)) {
+      res.status(404).json({ error: 'Target video file is not available.' });
+      return;
+    }
+
+    const id = crypto.randomUUID();
+    const tmpAudio = path.join(os.tmpdir(), `voice-${id}.${ext}`);
+    const tmpOut = path.join(os.tmpdir(), `merged-${id}.mp4`);
+
+    const cleanup = () => {
+      try { if (fs.existsSync(tmpAudio)) fs.unlinkSync(tmpAudio); } catch {}
+      try { if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut); } catch {}
+    };
+
+    try {
+      fs.writeFileSync(tmpAudio, audioBuf);
+      execFileSync(
+        'ffmpeg',
+        [
+          '-y',
+          '-i',
+          videoPath,
+          '-i',
+          tmpAudio,
+          '-filter_complex',
+          '[0:a]volume=0.7[bg];[1:a]volume=1.2[vo];[bg][vo]amix=inputs=2:duration=first:dropout_transition=2[aout]',
+          '-map',
+          '0:v',
+          '-map',
+          '[aout]',
+          '-c:v',
+          'copy',
+          '-c:a',
+          'aac',
+          '-b:a',
+          '192k',
+          '-movflags',
+          '+faststart',
+          tmpOut,
+        ],
+        { stdio: 'pipe', timeout: 60000 }
+      );
+      res.download(tmpOut, outName, () => cleanup());
+    } catch {
+      cleanup();
+      res.status(422).json({ error: 'Could not merge that audio file. Please try an MP3, WAV, M4A, or browser recording.' });
+    }
+  }
+);
+
 app.get('/demo-downloads/:filename', (req, res) => {
   const filename = String(req.params.filename || '');
   const meta = DEMO_DOWNLOAD_FILES.get(filename);
@@ -1639,8 +1709,122 @@ app.get('/demo-downloads', (_req, res) => {
       <h1 style="margin:10px 0 6px;font-size:28px;">Amma's Kitchen — Demonstration Video Downloads</h1>
       <p style="margin:0;color:#5a625b;font-size:15px;">Preview both rendered MP4 demonstration videos below or save all four files directly to your computer.</p>
     </div>
+
+    <section style="background:#fffdf8;border:1.5px solid #d9ac56;border-radius:16px;padding:20px;margin-bottom:24px;box-shadow:0 8px 24px rgba(24,52,38,0.08);">
+      <h2 style="margin:0 0 6px;font-size:18px;color:#183426;">Merge Your Voice-Over with Video</h2>
+      <p style="margin:0 0 14px;font-size:13px;color:#5a625b;">Record your voice right here or upload an audio file (MP3, WAV, M4A, WebM). The server merges your voice cleanly over the background music and downloads the finished MP4.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+        <select id="targetVideo" style="padding:9px 12px;border-radius:10px;border:1px solid #d4cbb8;background:#fff;font-size:14px;color:#183426;">
+          <option value="16x9">16:9 Landscape (ammas_kitchen_demo_1080p.mp4)</option>
+          <option value="9x16">9:16 Vertical Reels (ammas_kitchen_reels_1080x1920.mp4)</option>
+        </select>
+        <button id="recBtn" type="button" style="padding:9px 16px;border-radius:10px;border:none;background:#c47752;color:#fffdf8;font-weight:600;font-size:14px;cursor:pointer;">Start Mic Recording</button>
+        <label style="padding:9px 14px;border-radius:10px;border:1px solid #d4cbb8;background:#f7f3ea;font-size:13px;font-weight:600;cursor:pointer;">
+          Choose Audio File
+          <input id="audioFile" type="file" accept="audio/*" style="display:none;" />
+        </label>
+        <button id="mergeBtn" type="button" disabled style="padding:9px 18px;border-radius:10px;border:none;background:#254735;color:#fffdf8;font-weight:600;font-size:14px;cursor:pointer;opacity:0.5;">Merge & Download MP4</button>
+      </div>
+      <div id="voiceStatus" style="font-size:13px;color:#5a625b;">No voice audio selected yet.</div>
+      <audio id="voicePreview" controls style="display:none;width:100%;margin-top:10px;"></audio>
+    </section>
+
     ${cardsHtml}
   </main>
+  <script>
+    (function(){
+      let mediaRec = null;
+      let chunks = [];
+      let audioBlob = null;
+      let audioExt = 'webm';
+      const recBtn = document.getElementById('recBtn');
+      const audioInput = document.getElementById('audioFile');
+      const mergeBtn = document.getElementById('mergeBtn');
+      const statusEl = document.getElementById('voiceStatus');
+      const previewEl = document.getElementById('voicePreview');
+      const targetEl = document.getElementById('targetVideo');
+
+      function setReady(blob, ext, label) {
+        audioBlob = blob;
+        audioExt = ext;
+        previewEl.src = URL.createObjectURL(blob);
+        previewEl.style.display = 'block';
+        mergeBtn.disabled = false;
+        mergeBtn.style.opacity = '1';
+        statusEl.textContent = label;
+      }
+
+      recBtn.addEventListener('click', async () => {
+        if (mediaRec && mediaRec.state === 'recording') {
+          mediaRec.stop();
+          recBtn.textContent = 'Start Mic Recording';
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          chunks = [];
+          mediaRec = new MediaRecorder(stream);
+          mediaRec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          mediaRec.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(chunks, { type: mediaRec.mimeType || 'audio/webm' });
+            const ext = (mediaRec.mimeType || '').includes('ogg') ? 'ogg' : 'webm';
+            setReady(blob, ext, 'Recorded ' + (blob.size / 1024).toFixed(1) + ' KB — ready to merge.');
+          };
+          mediaRec.start();
+          recBtn.textContent = 'Stop Recording';
+          statusEl.textContent = 'Recording from microphone... click Stop Recording when done.';
+        } catch {
+          statusEl.textContent = 'Microphone access blocked. You can upload an MP3, WAV, or M4A file instead.';
+        }
+      });
+
+      audioInput.addEventListener('change', () => {
+        const f = audioInput.files && audioInput.files[0];
+        if (!f) return;
+        const ext = (f.name.split('.').pop() || 'mp3').toLowerCase();
+        setReady(f, ext, 'Selected ' + f.name + ' (' + (f.size / 1024).toFixed(1) + ' KB) — ready to merge.');
+      });
+
+      mergeBtn.addEventListener('click', async () => {
+        if (!audioBlob) return;
+        mergeBtn.disabled = true;
+        mergeBtn.style.opacity = '0.6';
+        statusEl.textContent = 'Merging your voice with the video on the server...';
+        try {
+          const resp = await fetch('/demo-downloads/merge-voice', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/octet-stream',
+              'X-Target-Video': targetEl.value,
+              'X-Audio-Ext': audioExt,
+            },
+            body: audioBlob,
+          });
+          if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            throw new Error(err.error || 'Merge failed');
+          }
+          const mp4Blob = await resp.blob();
+          const dlName = targetEl.value === '9x16'
+            ? 'ammas_kitchen_reels_1080x1920_voiced.mp4'
+            : 'ammas_kitchen_demo_1080p_voiced.mp4';
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(mp4Blob);
+          a.download = dlName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          statusEl.textContent = 'Merged and downloaded ' + dlName + '!';
+        } catch (err) {
+          statusEl.textContent = err.message || 'Failed to merge audio.';
+        } finally {
+          mergeBtn.disabled = false;
+          mergeBtn.style.opacity = '1';
+        }
+      });
+    })();
+  </script>
 </body>
 </html>`);
 });
